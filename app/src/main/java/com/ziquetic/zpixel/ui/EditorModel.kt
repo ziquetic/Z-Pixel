@@ -213,6 +213,8 @@ class EditorModel(app: Application) : AndroidViewModel(app) {
 
     fun commit(value: Project) {
         if (value == project) return
+        gestureStart?.let { if (it != project) undoStack.addLast(it) }
+        gestureStart = null
         undoStack.addLast(project)
         if (undoStack.size > 100) undoStack.removeFirst()
         redoStack.clear()
@@ -247,6 +249,7 @@ class EditorModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun undo() {
+        end()
         val previous = undoStack.removeLastOrNull() ?: return
         redoStack.addLast(project)
         history++
@@ -255,6 +258,7 @@ class EditorModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun redo() {
+        end()
         val next = redoStack.removeLastOrNull() ?: return
         undoStack.addLast(project)
         history++
